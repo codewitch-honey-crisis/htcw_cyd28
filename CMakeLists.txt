@@ -1,0 +1,24 @@
+idf_component_register(
+    SRCS
+        "cyd28.cpp"
+    INCLUDE_DIRS
+        "include"
+    REQUIRES
+        "htcw_uix"
+        "htcw_gfx"
+        "htcw_esp_lcd_panel_io_swspi"
+        "htcw_esp_lcd_touch_xpt2046"
+        "esp_lcd_ili9341"
+    PRIV_REQUIRES
+        "esp_driver_gpio"
+        "esp_driver_spi"
+        "esp_driver_ledc"
+        "esp_driver_i2s"
+        "esp_driver_sdmmc"
+        "esp_driver_sdspi"
+        "esp_timer"
+        "esp_adc"
+        "fatfs"
+        "sdmmc"
+        "esp_lcd"
+        "esp_lcd_touch")
