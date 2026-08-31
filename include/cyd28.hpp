@@ -1,6 +1,7 @@
 #pragma once
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
+
 #include "gfx.hpp"
 #include "uix.hpp"
 /// @brief The display
@@ -27,7 +28,7 @@ void cyd28_update(void);
 /// @brief Called when the screen pressed or depressed
 /// @param gpio The button GPIO number
 /// @param pressed True if pressed, otherwise false
-void cyd28_touch_read(size_t* in_out_count,uint16_t* out_x,uint16_t* out_y,uint16_t* out_strength);
+void cyd28_touch_read(size_t* in_out_count, uint16_t* out_x, uint16_t* out_y, uint16_t* out_strength);
 /// @brief Called when the LCD is enabled or disabled
 /// @param enabled True if enabled, otherwise false
 void cyd28_on_lcd_enabled_changed(bool enabled);
@@ -48,7 +49,7 @@ void cyd28_lcd_fade_to_sleep(void);
 /// @param max_files The max number of open files, or 0 for the default
 /// @param alloc_unit_size The allocation unit size, or 0 for the default
 /// @return True if successfully mounted, otherwise false
-bool cyd28_sd_mount(const char* mount_point=nullptr, bool format_on_fail=false, size_t max_files=5, size_t alloc_unit_size=0);
+bool cyd28_sd_mount(const char* mount_point = nullptr, bool format_on_fail = false, size_t max_files = 5, size_t alloc_unit_size = 0);
 /// @brief Unmounts a previously mounted SD card
 void cyd28_sd_unmount();
 /// @brief Indicates the current handle to the mounted SD card, if any
@@ -59,10 +60,23 @@ void* cyd28_sd_handlle();
 /// @param green The green component
 /// @param blue The blue component
 void cyd28_led(uint8_t red, uint8_t green, uint8_t blue);
+/// @brief Takes a color in any htcw_gfx pixel format and sends it to the LED
+/// @tparam PixelType The type for the htcw_gfx pixel - typically implied
+/// @param color The instance of the htcw_gfx pixel for example cyd28_color_t::purple
+template <typename PixelType>
+inline void cyd28_led(PixelType color) {
+    gfx::rgb_pixel<24> rgb(0, true);  // black pixel
+    gfx::convert(color, &rgb, &rgb);  // convert to RGB888, alpha-blending with black if an alpha channel is indicated
+    // set from each channel for the LED
+    cyd28_led(
+        rgb.channel<gfx::channel_name::R>(),
+        rgb.channel<gfx::channel_name::G>(),
+        rgb.channel<gfx::channel_name::B>());
+}
 /// @brief Returns the raw ADC value from the light sensor
 /// @return an int indicating the ADC value
 int cyd28_ldr();
 /// @brief Sends a tone to an attached speaker
-/// @param frequency The frequency to send
-/// @param duration_ms The duration in milliseconds
-void cyd28_tone(uint16_t frequency, uint32_t duration_ms);
+/// @param frequency The frequency to send, or zero to stop
+/// @param duration_ms The duration in milliseconds, or zero for no timeout
+void cyd28_tone(uint16_t frequency = 0, uint32_t duration_ms = 0);
