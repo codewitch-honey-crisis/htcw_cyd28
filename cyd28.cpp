@@ -45,7 +45,7 @@
 #define TOUCH_INT_ON_LEVEL 1
 #define TOUCH_MIRROR_Y 0
 #define TOUCH_MIRROR_X 0
-#define TOUCH_UPDATE_LIMIT_MS 20
+//#define TOUCH_UPDATE_LIMIT_MS 20
 
 #define SD_SPI_HOST SPI3_HOST
 #define SD_PIN_NUM_CLK	18
@@ -299,7 +299,7 @@ void cyd28_touch_read(size_t* in_out_count,uint16_t* out_x,uint16_t* out_y,uint1
         *in_out_count = 0;
         return;
     }
-    *in_out_count = count;
+    *in_out_count = touch_cnt;
     for(size_t i = 0;i<touch_cnt;++i) {
         out_x[i]=touch_point_data[i].x;
         out_y[i]=touch_point_data[i].y;
