@@ -328,6 +328,52 @@ static void touch_update(void) {
 bool cyd28_lcd_enabled(void) {
     return lcd_enabled;
 }
+static void apply_touch_rotation() {
+
+    bool base_swap_xy = false, base_mirror_x = false, base_mirror_y = false;
+#if defined(TOUCH_SWAP_XY) && TOUCH_SWAP_XY
+    base_swap_xy = true;
+#endif
+#if defined(TOUCH_MIRROR_X) && TOUCH_MIRROR_X
+    base_mirror_x = true;
+#endif
+#if defined(TOUCH_MIRROR_Y) && TOUCH_MIRROR_Y
+    base_mirror_y = true;
+#endif
+
+    bool swap_xy = base_swap_xy, mirror_x = base_mirror_x, mirror_y = base_mirror_y;
+
+    switch (lcd_rotation) {
+        case 0: // 0 deg -> base, unchanged
+            break;
+        case 1: // 90 deg
+            swap_xy  = !base_swap_xy;
+            mirror_x =  base_mirror_y;
+            mirror_y = !base_mirror_x;
+            break;
+        case 2: // 180 deg
+            swap_xy  =  base_swap_xy;
+            mirror_x = !base_mirror_x;
+            mirror_y = !base_mirror_y;
+            break;
+        case 3: // 270 deg
+            swap_xy  = !base_swap_xy;
+            mirror_x = !base_mirror_y;
+            mirror_y =  base_mirror_x;
+            break;
+    }
+
+    // esp_lcd_touch applies mirror BEFORE swap; the panel (MADCTL) applies
+    // swap BEFORE mirror. The frames only diverge when swap is active, where
+    // they differ by exchanging the mirror axes. Undo that here.
+    if (swap_xy) {
+        bool t = mirror_x; mirror_x = mirror_y; mirror_y = t;
+    }
+
+    esp_lcd_touch_set_swap_xy(touch_handle, swap_xy);
+    esp_lcd_touch_set_mirror_x(touch_handle, mirror_x);
+    esp_lcd_touch_set_mirror_y(touch_handle, mirror_y);
+}
 void cyd28_lcd_rotation(uint8_t value) {
     lcd_rotation = value & 3;
 
@@ -385,8 +431,10 @@ void cyd28_lcd_rotation(uint8_t value) {
     } else {
         cyd28_default_screen.dimensions({CYD28_LCD_WIDTH,CYD28_LCD_HEIGHT});
     }
+    apply_touch_rotation();
     cyd28_default_screen.validate_all();
     cyd28_default_screen.invalidate();
+
 }
 void cyd28_lcd_metrics(cyd28_lcd_metrics_t* out_metrics) {
     out_metrics->rotation = lcd_rotation;
