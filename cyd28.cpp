@@ -75,6 +75,7 @@ static uint8_t lcd_xfer_buffer2[LCD_TRANSFER_SIZE];
 static uint8_t lcd_backlight_percent = 100;
 static uint8_t lcd_fade_level = 0;
 static bool lcd_enabled = false;
+static uint8_t lcd_rotation = 0;
 static TickType_t lcd_fade_ts = 0;
 
 static esp_lcd_touch_handle_t touch_handle = NULL;
@@ -284,6 +285,7 @@ void cyd28_init() {
 
     ledc_set_duty(LEDC_LOW_SPEED_MODE,(ledc_channel_t)LCD_BCKL_PWM_CHANNEL,255);
     ledc_update_duty(LEDC_LOW_SPEED_MODE,(ledc_channel_t)LCD_BCKL_PWM_CHANNEL);
+    lcd_rotation=0;
     cyd28_display.buffer_size(LCD_TRANSFER_SIZE);
     cyd28_display.buffer1(lcd_xfer_buffer);
     cyd28_display.buffer2(lcd_xfer_buffer2);
@@ -326,6 +328,77 @@ static void touch_update(void) {
 bool cyd28_lcd_enabled(void) {
     return lcd_enabled;
 }
+void cyd28_lcd_rotation(uint8_t value) {
+    lcd_rotation = value & 3;
+
+    // Rotation-0 (base) orientation from the panel's compile-time config.
+    int gap_x = 0, gap_y = 0;
+#ifdef LCD_GAP_X
+    gap_x = LCD_GAP_X;
+#endif
+#ifdef LCD_GAP_Y
+    gap_y = LCD_GAP_Y;
+#endif
+    bool base_swap_xy = false, base_mirror_x = false, base_mirror_y = false;
+#if defined(LCD_SWAP_XY) && LCD_SWAP_XY
+    base_swap_xy = true;
+#endif
+#if defined(LCD_MIRROR_X) && LCD_MIRROR_X
+    base_mirror_x = true;
+#endif
+#if defined(LCD_MIRROR_Y) && LCD_MIRROR_Y
+    base_mirror_y = true;
+#endif
+
+    bool swap_xy = base_swap_xy, mirror_x = base_mirror_x, mirror_y = base_mirror_y;
+
+    switch (lcd_rotation) {
+        case 0: // 0 deg -> base, unchanged
+            break;
+        case 1: // 90 deg
+            swap_xy  = !base_swap_xy;
+            mirror_x =  base_mirror_y;
+            mirror_y = !base_mirror_x;
+            break;
+        case 2: // 180 deg
+            swap_xy  =  base_swap_xy;
+            mirror_x = !base_mirror_x;
+            mirror_y = !base_mirror_y;
+            break;
+        case 3: // 270 deg
+            swap_xy  = !base_swap_xy;
+            mirror_x = !base_mirror_y;
+            mirror_y =  base_mirror_x;
+            break;
+    }
+
+    // Odd rotations exchange the logical X/Y axes, so the per-axis gaps swap too.
+    if (lcd_rotation & 1) {
+        int t = gap_x; gap_x = gap_y; gap_y = t;
+    }
+
+    esp_lcd_panel_swap_xy(lcd_handle, swap_xy);
+    esp_lcd_panel_mirror(lcd_handle, mirror_x, mirror_y);
+    esp_lcd_panel_set_gap(lcd_handle, gap_x, gap_y);
+    if(lcd_rotation&1) {
+        cyd28_default_screen.dimensions({CYD28_LCD_HEIGHT,CYD28_LCD_WIDTH});
+    } else {
+        cyd28_default_screen.dimensions({CYD28_LCD_WIDTH,CYD28_LCD_HEIGHT});
+    }
+    cyd28_default_screen.validate_all();
+    cyd28_default_screen.invalidate();
+}
+void cyd28_lcd_metrics(cyd28_lcd_metrics_t* out_metrics) {
+    out_metrics->rotation = lcd_rotation;
+    if(lcd_rotation&1) {
+        out_metrics->width = CYD28_LCD_HEIGHT;
+        out_metrics->height = CYD28_LCD_WIDTH;
+        return;
+    }
+    out_metrics->width = CYD28_LCD_WIDTH;
+    out_metrics->height = CYD28_LCD_HEIGHT;
+}
+
 void cyd28_lcd_enable(bool value) {
     if (value != lcd_enabled) {
         uint8_t cmd = 0x10 | value;

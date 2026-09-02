@@ -19,7 +19,11 @@ using cyd28_surface_t = typename cyd28_screen_t::control_surface_type;
 using cyd28_color_t = gfx::color<typename cyd28_screen_t::pixel_type>;
 /// @brief The default screen
 extern cyd28_screen_t cyd28_default_screen;
-
+typedef struct {
+    uint16_t width;
+    uint16_t height;
+    uint8_t rotation;
+} cyd28_lcd_metrics_t;
 /// @brief Initializes the CYD28
 /// @param options The initialization options
 void cyd28_init();
@@ -38,6 +42,12 @@ void cyd28_backlight(uint8_t percent);
 /// @brief Indicates whether the LCD is enabled or not
 /// @return True if enabled, otherwise false
 bool cyd28_lcd_enabled(void);
+/// @brief Sets the rotation in 90 degree increments
+/// @param value The rotation value 0-3
+void cyd28_lcd_rotation(uint8_t value);
+/// @brief Gets the display metrics
+/// @param out_metrics The metrics including the dimensions and rotation
+void cyd28_lcd_metrics(cyd28_lcd_metrics_t* out_metrics);
 /// @brief Indicates the size of the transfer buffers
 /// @return The buffer size in bytes
 size_t cyd28_lcd_transfer_buffer_size();
