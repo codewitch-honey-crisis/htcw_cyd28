@@ -105,8 +105,12 @@ static void uix_touch(gfx::point16* out_locations, size_t* in_out_locations_size
 __attribute__((weak)) void cyd28_on_lcd_enabled_changed(bool enabled) {
 }
 
+__attribute__((weak)) void cyd28_on_lcd_flush_complete() {
+}
+
 static IRAM_ATTR bool on_flush_complete(esp_lcd_panel_io_handle_t lcd_io, esp_lcd_panel_io_event_data_t* edata, void* user_ctx) {
     cyd28_display.flush_complete();
+    cyd28_on_lcd_flush_complete();
     return true;
 }
 void cyd28_init() {
@@ -335,6 +339,19 @@ void cyd28_lcd_enable(bool value) {
     lcd_fade_level = 0;
     ledc_set_duty(LEDC_LOW_SPEED_MODE,(ledc_channel_t)LCD_BCKL_PWM_CHANNEL,value * (lcd_backlight_percent * 255 / 100));
     ledc_update_duty(LEDC_LOW_SPEED_MODE,(ledc_channel_t)LCD_BCKL_PWM_CHANNEL);
+}
+
+size_t cyd28_lcd_transfer_buffer_size() {
+    return LCD_TRANSFER_SIZE;
+}
+uint8_t* cyd28_lcd_transfer_buffer() {
+    return lcd_xfer_buffer;
+}
+uint8_t* cyd28_lcd_transfer_buffer2() {
+    return lcd_xfer_buffer2;
+}
+void cyd28_lcd_flush_bitmap(uint16_t x1,uint16_t y1,uint16_t x2,uint16_t y2, const void* bitmap) {
+    esp_lcd_panel_draw_bitmap(lcd_handle,x1,y1,x2+1,y2+1,bitmap);
 }
 
 void cyd28_backlight(uint8_t percent) {

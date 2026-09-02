@@ -1,6 +1,6 @@
 {
     "name": "htcw_cyd28",
-    "version": "0.1.5",
+    "version": "0.1.6",
     "description": "A library for driving the Cheap Yellow Display ESP32-S432S08R (2 USB port version)",
     "keywords": ["cyd","uix","gfx","touch","lcd"],
     "authors": {
@@ -11,10 +11,10 @@
     "frameworks": ["espidf"],
     "platforms": "*",
     "dependencies": {
-        "codewitch-honey-crisis/htcw_esp_lcd_panel_io_swspi": "~0.1.2",
-        "codewitch-honey-crisis/htcw_esp_lcd_panel_ili9341": "~0.4.1",
-        "codewitch-honey-crisis/htcw_esp_lcd_touch_xpt2046": "~0.2.2",
-        "codewitch-honey-crisis/htcw_uix": "~1.19.0"
+        "codewitch-honey-crisis/htcw_esp_lcd_panel_io_swspi": "^0.1.2",
+        "codewitch-honey-crisis/htcw_esp_lcd_panel_ili9341": "^0.4.1",
+        "codewitch-honey-crisis/htcw_esp_lcd_touch_xpt2046": "^0.2.2",
+        "codewitch-honey-crisis/htcw_uix": "^1.17.1"
     },
     "repository":
     {

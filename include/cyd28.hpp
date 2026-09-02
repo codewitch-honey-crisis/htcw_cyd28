@@ -38,6 +38,24 @@ void cyd28_backlight(uint8_t percent);
 /// @brief Indicates whether the LCD is enabled or not
 /// @return True if enabled, otherwise false
 bool cyd28_lcd_enabled(void);
+/// @brief Indicates the size of the transfer buffers
+/// @return The buffer size in bytes
+size_t cyd28_lcd_transfer_buffer_size();
+/// @brief Indicates the primary transfer buffer
+/// @return A pointer to the transfer buffer
+uint8_t* cyd28_lcd_transfer_buffer();
+/// @brief Indicates the secondary transfer buffer
+/// @return A pointer to the transfer buffer
+uint8_t* cyd28_lcd_transfer_buffer2();
+/// @brief Flushes a bitmap to the display
+/// @param x1 The start x coordinate
+/// @param y1 The start y coordinate
+/// @param x2 The end x coordinate (inclusive)
+/// @param y2 The end y coordinate (inclusive)
+/// @param bitmap A pointer to the bitmap data
+void cyd28_lcd_flush_bitmap(uint16_t x1,uint16_t y1,uint16_t x2,uint16_t y2, const void* bitmap);
+/// @brief Indicates that a previous call to cyd28_lcd_flush_bitmap() has completed (to be implemented by user)
+void cyd28_on_lcd_flush_complete();
 /// @brief Enables or disables the LCD
 /// @param value True to wake the display, false to sleep it
 void cyd28_lcd_enable(bool value);
