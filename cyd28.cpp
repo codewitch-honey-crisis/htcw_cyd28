@@ -88,6 +88,15 @@ static bool    spk_ready    = false;  // lazy hardware init
 static bool    spk_on       = false;  // is a tone sounding
 static int64_t spk_deadline = 0;      // esp_timer us; 0 = sustain
 
+// --- LED calibration state (in-RAM only) ---
+// Default white balance for the CYD's back RGB LED.
+// Direction: attenuate green most, red some, leave blue near full.
+// STARTING POINT — expect to tune by eye with cyd28_led_calibrate().
+static uint8_t led_gain[3]      = { 200, 130, 255 };   // R, G, B
+static uint8_t led_gamma_lut[256];
+static bool    led_ready        = false;
+
+
 uix::display cyd28_display;
 
 static void uix_flush(const gfx::rect16& bounds, const void* bmp, void* state) {
@@ -557,6 +566,13 @@ bool cyd28_sd_mount(const char* mount_point, bool format_on_fail, size_t max_fil
     return true;
 }
 void cyd28_led(uint8_t red, uint8_t green, uint8_t blue) {
+     if (!led_ready) {
+        cyd28_led_calibrate(led_gain[0], led_gain[1], led_gain[2]);  // build LUT w/ default gamma
+     }
+    // gamma (perceptual) first, then white-balance gain (linear light):
+    red   = (uint8_t)((led_gamma_lut[red]   * led_gain[0]) / 255);
+    green = (uint8_t)((led_gamma_lut[green] * led_gain[1]) / 255);
+    blue  = (uint8_t)((led_gamma_lut[blue]  * led_gain[2]) / 255);
     ledc_set_duty(LEDC_LOW_SPEED_MODE,(ledc_channel_t)1,red);
     ledc_set_duty(LEDC_LOW_SPEED_MODE,(ledc_channel_t)2,green);
     ledc_set_duty(LEDC_LOW_SPEED_MODE,(ledc_channel_t)3,blue);
@@ -565,6 +581,15 @@ void cyd28_led(uint8_t red, uint8_t green, uint8_t blue) {
     ledc_update_duty(LEDC_LOW_SPEED_MODE,(ledc_channel_t)3);
 }
 
+void cyd28_led_calibrate(uint8_t red_gain, uint8_t green_gain, uint8_t blue_gain, float gamma) {
+    led_gain[0] = red_gain;
+    led_gain[1] = green_gain;
+    led_gain[2] = blue_gain;
+    if (gamma <= 0.0f) gamma = 2.8f;
+    for (int i = 0; i < 256; ++i)
+        led_gamma_lut[i] = (uint8_t)lroundf(255.0f * powf(i / 255.0f, gamma));
+    led_ready = true;
+}
 int cyd28_ldr() {
     static TickType_t ldr_wait_ts = 0;
     if(xTaskGetTickCount()>=ldr_wait_ts+pdMS_TO_TICKS(10)) {

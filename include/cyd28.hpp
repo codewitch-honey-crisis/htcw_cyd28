@@ -88,6 +88,12 @@ void* cyd28_sd_handlle();
 /// @param green The green component
 /// @param blue The blue component
 void cyd28_led(uint8_t red, uint8_t green, uint8_t blue);
+/// @brief Sets the LED white-balance + gamma calibration (in-RAM)
+/// @param red_gain   Red gain 0-255   (255 = full, lower = dimmer)
+/// @param green_gain Green gain 0-255
+/// @param blue_gain  Blue gain 0-255
+/// @param gamma      Gamma exponent for smooth dimming, typically 2.2-3.0
+void cyd28_led_calibrate(uint8_t red_gain, uint8_t green_gain, uint8_t blue_gain, float gamma = 2.8f);
 /// @brief Takes a color in any htcw_gfx pixel format and sends it to the LED
 /// @tparam PixelType The type for the htcw_gfx pixel - typically implied
 /// @param color The instance of the htcw_gfx pixel for example cyd28_color_t::purple
