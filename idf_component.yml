@@ -1,5 +1,5 @@
 description: A library for driving the Cheap Yellow Display ESP32-S432S08R (2 USB port version)
-version: "0.2.19"
+version: "0.2.20"
 dependencies:
   idf: ">=5.0.0"
   codewitch-honey-crisis/htcw_uix: ">=1.21.2,<1.22.0"
